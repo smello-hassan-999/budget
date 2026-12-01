@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f4efec">
+<meta name="apple-mobile-web-app-title" content="ميزانيتي">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ميزانية الشهر</title>
+<style>
+:root {
+  --sand: #f4efec;
+  --ink: #251f21;
+  --ink2: #585254;
+  --hairline: #eae9ea;
+  --teal: #73a89a;
+  --teal-dark: #4e7d70;
+  --red: #ed313e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--sand);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  padding: 16px 16px 60px;
+}
+.wrap { max-width: 560px; margin: 0 auto; }
+h1 { font-size: 26px; font-weight: 700; margin: 12px 0 4px; }
+.intro { color: var(--ink2); font-size: 13.5px; margin-bottom: 18px; }
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 3px rgba(37,31,33,0.06);
+}
+.card h2 { font-size: 17px; margin-bottom: 10px; }
+label { display: block; font-size: 12.5px; color: var(--ink2); margin-bottom: 4px; }
+input[type=text], input[type=number] {
+  width: 100%;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px;
+  background: #fff;
+  color: var(--ink);
+  margin-bottom: 10px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input:focus { outline: 2px solid var(--teal); outline-offset: -1px; }
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 18px;
+  min-height: 44px;
+  font-size: 14.5px;
+}
+.btn-primary { background: var(--teal-dark); color: #fff; }
+.btn-soft { background: #eaf2ef; color: var(--teal-dark); }
+.btn-ghost { background: none; color: var(--teal-dark); padding: 11px 8px; }
+.btn-danger-ghost { background: none; color: var(--red); padding: 11px 8px; }
+button:disabled { opacity: 0.4; cursor: default; }
+.summary-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--hairline);
+}
+.summary-row:last-child { border-bottom: none; }
+.summary-row span { color: var(--ink2); font-size: 13.5px; }
+.summary-row strong { font-size: 15px; }
+.ok { color: var(--teal-dark); }
+.over { color: var(--red); }
+.warn {
+  background: #fdf3e7; border-radius: 10px; padding: 10px 14px;
+  font-size: 13px; margin-top: 10px; color: #8a5a00;
+}
+.cat { border: 1px solid var(--hairline); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fff; }
+.cat-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cat-name { font-weight: 700; font-size: 15px; }
+.cat-nums { color: var(--ink2); font-size: 12.5px; }
+.bar { height: 6px; border-radius: 3px; background: var(--hairline); overflow: hidden; margin: 10px 0 6px; }
+.bar-fill { height: 100%; border-radius: 3px; background: var(--teal); transition: width 0.3s; }
+.bar-fill.over { background: var(--red); }
+.cat-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cat-left { color: var(--ink2); font-size: 12.5px; }
+.cat-actions { display: flex; gap: 4px; }
+.cat-panel { border-top: 1px solid var(--hairline); margin-top: 10px; padding-top: 12px; }
+.exp {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--hairline);
+}
+.exp:last-child { border-bottom: none; }
+.exp-info { flex: 1; min-width: 0; }
+.exp-cat { font-weight: 600; font-size: 14px; display: block; }
+.exp-note, .exp-date { color: var(--ink2); font-size: 12px; display: block; }
+.exp-amount { font-weight: 700; font-size: 14px; white-space: nowrap; }
+.empty { color: var(--ink2); font-size: 13.5px; padding: 6px 0; }
+.foot { color: var(--ink2); font-size: 12px; text-align: center; margin-top: 24px; line-height: 1.8; }
+.btnrow { display: flex; gap: 10px; }
+.monthbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: #fff; border-radius: 14px; padding: 8px 6px; margin-bottom: 14px;
+  box-shadow: 0 1px 3px rgba(37,31,33,0.06);
+}
+.monthbar button {
+  background: none; color: var(--teal-dark); font-size: 22px; line-height: 1;
+  padding: 8px 16px; min-height: 44px; border-radius: 8px;
+}
+.monthbar button:disabled { color: var(--hairline); }
+.monthbar .mtitle { text-align: center; }
+.monthbar .mname { font-weight: 700; font-size: 16px; }
+.monthbar .mhint { color: var(--ink2); font-size: 11.5px; display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ميزانية الشهر</h1>
+  <p class="intro">اكتب مرتبك، حدد مبلغ لكل بند، وسجل كل مصروف أول بأول. كل شهر بيتحفظ لوحده ومبيتمسحش.</p>
+
+  <div class="monthbar">
+    <button id="nextM" title="الشهر اللي بعده">‹</button>
+    <div class="mtitle">
+      <span class="mname" id="monthName"></span>
+      <span class="mhint" id="monthHint"></span>
+    </div>
+    <button id="prevM" title="الشهر اللي قبله">›</button>
+  </div>
+
+  <div class="card">
+    <h2>مرتبك ومصروفك</h2>
+    <label for="salary">مرتب الشهر بالجنيه</label>
+    <input type="number" id="salary" inputmode="decimal" min="0" placeholder="مثال: 15000">
+    <div id="summary"></div>
+    <div id="warn" class="warn" style="display:none">خد بالك: مجموع المبالغ اللي حددتها للبنود أكتر من المرتب. راجع الأرقام.</div>
+  </div>
+
+  <h2 style="margin: 18px 0 10px">مصروفاتك بالبند</h2>
+  <div id="cats"></div>
+
+  <div class="card">
+    <h2>ضيف بند جديد</h2>
+    <label for="newName">اسم البند</label>
+    <input type="text" id="newName" placeholder="مثال: بنزين">
+    <label for="newBudget">مبلغه للشهر (اختياري)</label>
+    <input type="number" id="newBudget" inputmode="decimal" min="0">
+    <button class="btn-soft" id="addCat" style="width:100%">ضيف البند</button>
+  </div>
+
+  <div class="card">
+    <h2>آخر المصروفات</h2>
+    <div id="expenses"></div>
+  </div>
+
+  <div class="card">
+    <h2>شهر جديد</h2>
+    <p style="color:var(--ink2);font-size:13px;margin-bottom:10px">أول الشهر اضغط هنا عشان تفتح شهر جديد فاضي بنفس المرتب والبنود. الشهر اللي فات بيفضل محفوظ بمصروفاته وتقدر ترجعله من الأسهم فوق أي وقت.</p>
+    <button class="btn-ghost" id="reset">ابدأ شهر جديد</button>
+  </div>
+
+  <p class="foot">كل حاجة بتتحفظ على التليفون ده بس، مفيش حاجة بتتبعت لحد.<br>لو مسحت بيانات المتصفح الميزانية هتتمسح.</p>
+</div>
+
+<script>
+(function () {
+  var KEY = 'hassan-budget-v2';
+  var OLD_KEY = 'hassan-budget-v1';
+  var defaults = [
+    { id: 'c-lahma', name: 'لحمة', budget: 0 },
+    { id: 'c-farakh', name: 'فراخ', budget: 0 },
+    { id: 'c-market', name: 'ماركت', budget: 0 },
+    { id: 'c-khodar', name: 'خضار', budget: 0 },
+    { id: 'c-khoroug', name: 'خروج', budget: 0 },
+    { id: 'c-aqsat', name: 'أقساط', budget: 0 },
+    { id: 'c-doctor', name: 'دكتور', budget: 0 },
+    { id: 'c-net', name: 'نت', budget: 0 },
+    { id: 'c-kahraba', name: 'كهرباء', budget: 0 },
+    { id: 'c-maya', name: 'مياه', budget: 0 }
+  ];
+  var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+  function monthKeyOf(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2);
+  }
+  function nextKey(key) {
+    var y = +key.slice(0, 4), m = +key.slice(5, 7);
+    m++; if (m > 12) { m = 1; y++; }
+    return y + '-' + ('0' + m).slice(-2);
+  }
+  function prevKey(key) {
+    var y = +key.slice(0, 4), m = +key.slice(5, 7);
+    m--; if (m < 1) { m = 12; y--; }
+    return y + '-' + ('0' + m).slice(-2);
+  }
+  function monthName(key) {
+    return MONTHS[+key.slice(5, 7) - 1] + ' ' + key.slice(0, 4);
+  }
+  function blankMonth(from) {
+    return {
+      salary: from ? from.salary : 0,
+      categories: from ? from.categories.map(function (c) { return { id: c.id, name: c.name, budget: c.budget }; }) : defaults.slice(),
+      expenses: []
+    };
+  }
+
+  var state = null;
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.months && parsed.current) state = parsed;
+    }
+  } catch (e) {}
+
+  if (!state) {
+    // First run on v2: import the old single-month data if it exists.
+    var startKey = monthKeyOf(new Date());
+    var imported = null;
+    try {
+      var oldRaw = localStorage.getItem(OLD_KEY);
+      if (oldRaw) {
+        var old = JSON.parse(oldRaw);
+        if (old && Array.isArray(old.categories) && Array.isArray(old.expenses)) {
+          imported = old;
+          var newest = 0;
+          old.expenses.forEach(function (e) { if (e.ts > newest) newest = e.ts; });
+          if (newest > 0) startKey = monthKeyOf(new Date(newest));
+        }
+      }
+    } catch (e) {}
+    state = { current: startKey, months: {} };
+    state.months[startKey] = imported || blankMonth(null);
+  }
+
+  // Auto-rollover: the calendar moved to a new month -> open it with same salary/budgets, keep old months.
+  (function () {
+    var nowKey = monthKeyOf(new Date());
+    while (state.current < nowKey) {
+      var nk = nextKey(state.current);
+      if (!state.months[nk]) state.months[nk] = blankMonth(state.months[state.current]);
+      state.current = nk;
+    }
+  })();
+
+  var viewing = state.current;
+
+  function cur() { return state.months[viewing]; }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  save();
+
+  function parseAmount(t) {
+    t = String(t).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+    var n = parseFloat(String(t).replace(/,/g, ''));
+    return isNaN(n) || n < 0 ? 0 : Math.round(n * 100) / 100;
+  }
+  function fmt(n) {
+    return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+  function newId(p) {
+    return p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  }
+  var panel = null; // {catId, mode}
+  var confirmReset = false;
+
+  var salaryInput = document.getElementById('salary');
+  var summaryEl = document.getElementById('summary');
+  var warnEl = document.getElementById('warn');
+  var catsEl = document.getElementById('cats');
+  var expensesEl = document.getElementById('expenses');
+  var monthNameEl = document.getElementById('monthName');
+  var monthHintEl = document.getElementById('monthHint');
+  var prevBtn = document.getElementById('prevM');
+  var nextBtn = document.getElementById('nextM');
+
+  salaryInput.addEventListener('input', function () {
+    cur().salary = parseAmount(salaryInput.value);
+    save();
+    renderSummary();
+    renderCats();
+  });
+
+  document.getElementById('addCat').addEventListener('click', function () {
+    var name = document.getElementById('newName').value.trim();
+    if (!name) return;
+    cur().categories.push({ id: newId('c'), name: name, budget: parseAmount(document.getElementById('newBudget').value) });
+    document.getElementById('newName').value = '';
+    document.getElementById('newBudget').value = '';
+    save();
+    renderSummary();
+    renderCats();
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    if (!confirmReset) {
+      confirmReset = true;
+      this.textContent = 'متأكد؟ الشهر الحالي هيتحفظ وتبدأ شهر جديد';
+      this.className = 'btn-primary';
+      return;
+    }
+    var nk = nextKey(state.current);
+    if (!state.months[nk]) state.months[nk] = blankMonth(state.months[state.current]);
+    state.current = nk;
+    viewing = nk;
+    confirmReset = false;
+    this.textContent = 'ابدأ شهر جديد';
+    this.className = 'btn-ghost';
+    panel = null;
+    save();
+    renderAll();
+    window.scrollTo(0, 0);
+  });
+
+  prevBtn.addEventListener('click', function () {
+    var pk = prevKey(viewing);
+    if (state.months[pk]) { viewing = pk; panel = null; renderAll(); }
+  });
+  nextBtn.addEventListener('click', function () {
+    var nk = nextKey(viewing);
+    if (state.months[nk]) { viewing = nk; panel = null; renderAll(); }
+  });
+
+  function renderMonthBar() {
+    monthNameEl.textContent = monthName(viewing);
+    monthHintEl.textContent = viewing === state.current ? 'الشهر الحالي' : 'شهر سابق محفوظ';
+    prevBtn.disabled = !state.months[prevKey(viewing)];
+    nextBtn.disabled = !state.months[nextKey(viewing)];
+  }
+
+  function spentByCat(catId) {
+    return cur().expenses.reduce(function (s, e) { return e.catId === catId ? s + e.amount : s; }, 0);
+  }
+
+  function renderSummary() {
+    var m = cur();
+    var totalSpent = m.expenses.reduce(function (s, e) { return s + e.amount; }, 0);
+    var totalBudgeted = m.categories.reduce(function (s, c) { return s + c.budget; }, 0);
+    var remaining = m.salary - totalSpent;
+    if (m.salary <= 0 && totalSpent <= 0) { summaryEl.innerHTML = ''; warnEl.style.display = 'none'; return; }
+    summaryEl.innerHTML =
+      '<div class="summary-row"><span>إجمالي المصروف</span><strong>' + fmt(totalSpent) + ' جنيه</strong></div>' +
+      '<div class="summary-row"><span>المحدد للبنود</span><strong>' + fmt(totalBudgeted) + ' جنيه</strong></div>' +
+      '<div class="summary-row"><span>الباقي من المرتب</span><strong class="' + (remaining < 0 ? 'over' : 'ok') + '">' + fmt(remaining) + ' جنيه</strong></div>';
+    warnEl.style.display = (totalBudgeted > m.salary && m.salary > 0) ? 'block' : 'none';
+  }
+
+  function renderCats() {
+    var m = cur();
+    catsEl.innerHTML = '';
+    m.categories.forEach(function (cat) {
+      var spent = spentByCat(cat.id);
+      var left = cat.budget - spent;
+      var over = cat.budget > 0 && spent > cat.budget;
+      var pct = cat.budget > 0 ? Math.min(100, Math.round(spent / cat.budget * 100)) : (spent > 0 ? 100 : 0);
+      var div = document.createElement('div');
+      div.className = 'cat';
+      var head = '<div class="cat-head"><span class="cat-name"></span><span class="cat-nums">' +
+        (cat.budget > 0 ? 'صرفت ' + fmt(spent) + ' من ' + fmt(cat.budget) : (spent > 0 ? 'صرفت ' + fmt(spent) : 'لسه مفيش مصروف')) +
+        '</span></div>';
+      var bar = cat.budget > 0 ? '<div class="bar"><div class="bar-fill' + (over ? ' over' : '') + '" style="width:' + pct + '%"></div></div>' : '';
+      var leftText = cat.budget > 0 ? (over ? 'عديت المحدد بـ ' + fmt(-left) : 'الباقي ' + fmt(left)) : 'مفيش مبلغ محدد';
+      var foot = '<div class="cat-foot"><span class="' + (over ? 'over' : 'cat-left') + '">' + leftText + '</span>' +
+        '<span class="cat-actions"><button class="btn-ghost" data-act="add">سجل مصروف</button>' +
+        '<button class="btn-ghost" data-act="edit">تعديل</button></span></div>';
+      div.innerHTML = head + bar + foot;
+      div.querySelector('.cat-name').textContent = cat.name;
+
+      var addOpen = panel && panel.catId === cat.id && panel.mode === 'add';
+      var editOpen = panel && panel.catId === cat.id && panel.mode === 'edit';
+      if (addOpen || editOpen) {
+        var p = document.createElement('div');
+        p.className = 'cat-panel';
+        if (addOpen) {
+          p.innerHTML = '<label>المبلغ بالجنيه</label><input type="number" inputmode="decimal" min="0" class="p-amount">' +
+            '<label>ملحوظة (اختياري)</label><input type="text" class="p-note">' +
+            '<button class="btn-soft" style="width:100%">سجل</button>';
+          p.querySelector('button').addEventListener('click', function () {
+            var amount = parseAmount(p.querySelector('.p-amount').value);
+            if (amount <= 0) return;
+            m.expenses.unshift({ id: newId('e'), catId: cat.id, amount: amount, note: p.querySelector('.p-note').value.trim(), ts: Date.now() });
+            panel = null;
+            save(); renderSummary(); renderCats(); renderExpenses();
+          });
+        } else {
+          p.innerHTML = '<label>اسم البند</label><input type="text" class="p-name">' +
+            '<label>المبلغ المحدد للشهر</label><input type="number" inputmode="decimal" min="0" class="p-budget">' +
+            '<div class="btnrow"><button class="btn-primary p-save">احفظ</button><button class="btn-danger-ghost p-del">امسح البند</button></div>';
+          p.querySelector('.p-name').value = cat.name;
+          p.querySelector('.p-budget').value = cat.budget > 0 ? cat.budget : '';
+          p.querySelector('.p-save').addEventListener('click', function () {
+            var name = p.querySelector('.p-name').value.trim();
+            if (!name) return;
+            cat.name = name;
+            cat.budget = parseAmount(p.querySelector('.p-budget').value);
+            panel = null;
+            save(); renderSummary(); renderCats();
+          });
+          p.querySelector('.p-del').addEventListener('click', function () {
+            m.categories = m.categories.filter(function (c) { return c.id !== cat.id; });
+            m.expenses = m.expenses.filter(function (e) { return e.catId !== cat.id; });
+            panel = null;
+            save(); renderSummary(); renderCats(); renderExpenses();
+          });
+        }
+        div.appendChild(p);
+      }
+
+      div.querySelector('[data-act="add"]').addEventListener('click', function () {
+        panel = addOpen ? null : { catId: cat.id, mode: 'add' };
+        renderCats();
+      });
+      div.querySelector('[data-act="edit"]').addEventListener('click', function () {
+        panel = editOpen ? null : { catId: cat.id, mode: 'edit' };
+        renderCats();
+      });
+      catsEl.appendChild(div);
+    });
+  }
+
+  function renderExpenses() {
+    var m = cur();
+    var recent = m.expenses.slice(0, 30);
+    if (recent.length === 0) {
+      expensesEl.innerHTML = '<p class="empty">لسه مفيش مصروفات متسجلة الشهر ده.</p>';
+      return;
+    }
+    expensesEl.innerHTML = '';
+    recent.forEach(function (e) {
+      var cat = m.categories.find(function (c) { return c.id === e.catId; });
+      var div = document.createElement('div');
+      div.className = 'exp';
+      var d = new Date(e.ts);
+      var dateStr = d.getDate() + '/' + (d.getMonth() + 1);
+      div.innerHTML = '<div class="exp-info"><span class="exp-cat"></span>' +
+        (e.note ? '<span class="exp-note"></span>' : '') +
+        '<span class="exp-date">' + dateStr + '</span></div>' +
+        '<span class="exp-amount">' + fmt(e.amount) + ' جنيه</span>' +
+        '<button class="btn-danger-ghost">مسح</button>';
+      div.querySelector('.exp-cat').textContent = cat ? cat.name : 'بند اتمسح';
+      if (e.note) div.querySelector('.exp-note').textContent = e.note;
+      div.querySelector('button').addEventListener('click', function () {
+        m.expenses = m.expenses.filter(function (x) { return x.id !== e.id; });
+        save(); renderSummary(); renderCats(); renderExpenses();
+      });
+      expensesEl.appendChild(div);
+    });
+  }
+
+  function renderAll() {
+    renderMonthBar();
+    salaryInput.value = cur().salary > 0 ? cur().salary : '';
+    renderSummary();
+    renderCats();
+    renderExpenses();
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
